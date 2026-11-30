@@ -6,7 +6,7 @@
 <title>기술·가정 수업</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -58,7 +58,7 @@
         </span>
       </div>
       <iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" title="단원 자료" hidden></iframe>
-      <div class="web" id="web" hidden><div><button id="wzOut" aria-label="퀴즈 축소">－</button><button id="wzNo" title="원래 크기로">100%</button><button id="wzIn" aria-label="퀴즈 확대">＋</button><select id="wRatio" aria-label="퀴즈 칸 모양"><option value="">꽉 채우기</option><option value="16/9">16:9</option><option value="4/3">4:3</option></select><span class="grow"></span><span class="muted">안에서 참여가 안 되면</span><a class="btn" id="webOpen" target="_blank" rel="noopener">새 탭으로 열기</a></div><div class="wbox"><div class="wfit" id="wfit"><iframe id="webFrame" title="퀴즈" allow="fullscreen; clipboard-write; autoplay"></iframe></div></div></div>
+      <div class="web" id="web" hidden><div><button id="wzOut" aria-label="퀴즈 축소">－</button><button id="wzNo" title="원래 크기로">100%</button><button id="wzIn" aria-label="퀴즈 확대">＋</button><select id="wRatio" aria-label="퀴즈 칸 모양"><option value="16/9">16:9</option><option value="">꽉 채우기</option></select><span class="grow"></span><span class="muted">안에서 참여가 안 되면</span><a class="btn" id="webOpen" target="_blank" rel="noopener">새 탭으로 열기</a></div><div class="wbox"><div class="wfit" id="wfit"><iframe id="webFrame" title="퀴즈" allow="fullscreen; clipboard-write; autoplay"></iframe></div></div></div>
       <div class="empty" id="empty" hidden>자료가 아직 없습니다.</div>
       <div class="yt" id="yt" hidden><iframe id="ytFrame" title="선생님이 띄운 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
     </div>
@@ -74,7 +74,7 @@
 <div class="toast" id="backMsg" role="status" hidden></div>
 
 <script type="module">
-import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=12";
+import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=13";
 wireWeb();
 
 const ink = new Ink($("#ink")); // 선생님 판서: 보기만

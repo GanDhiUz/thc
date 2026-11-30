@@ -224,8 +224,7 @@ export function printHtml(html) {
   setTimeout(() => w.print(), 300); // 글꼴이 그려질 틈을 준다
 }
 
-// 젭퀴즈 등 바깥 사이트: 사이트 안 iframe(#webFrame)으로 열고, 안에서 막히면 쓰라고 "새 탭으로 열기"(#webOpen)를 둔다
-// 퀴즈 칸 조절 (체험용): 배율 －/＋ (#wzOut #wzNo #wzIn, 안 내용을 통째로 줄이고 키움), 칸 모양 (#wRatio: 꽉 채우기 / 16:9 / 4:3). 각자 화면에서만.
+// 퀴즈 칸 조절: 배율 －/＋ (#wzOut #wzNo #wzIn, 안 내용을 통째로 줄이고 키움), 칸 모양 (#wRatio: 16:9 기본 / 꽉 채우기). 각자 화면에서만.
 export function wireWeb() {
   const fit = $("#wfit");
   let z = 1;
@@ -233,8 +232,11 @@ export function wireWeb() {
   $("#wzOut").onclick = () => zoom(z / 1.2);
   $("#wzIn").onclick = () => zoom(z * 1.2);
   $("#wzNo").onclick = () => zoom(1);
-  $("#wRatio").onchange = (e) => { fit.classList.toggle("ratio", !!e.target.value); fit.style.setProperty("--r", e.target.value); };
+  const ratio = () => { const r = $("#wRatio").value; fit.classList.toggle("ratio", !!r); fit.style.setProperty("--r", r); };
+  $("#wRatio").onchange = ratio;
+  ratio(); // 처음엔 첫 선택지(16:9)
 }
+// 젭퀴즈 등 바깥 사이트: 사이트 안 iframe(#webFrame)으로 열고, 안에서 막히면 쓰라고 "새 탭으로 열기"(#webOpen)를 둔다
 export const webUrl = (u) => (/^https?:\/\//.test(u ?? "") ? u : null);
 export function showWeb(url) {
   const f = $("#webFrame");
