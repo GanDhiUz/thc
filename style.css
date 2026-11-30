@@ -173,3 +173,10 @@ th { background: #eef2ff; }
 #tShow.big { position: fixed; top: 84px; left: 50%; translate: -50% 0; z-index: 9; font-size: 8em; line-height: 1.1; padding: .05em .45em; box-shadow: 8px 8px 0 var(--ink); }
 #tShow.done { background: var(--orange); }
 .tleft { margin-left: 8px; padding: .1em .6em; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff7e6; font-variant-numeric: tabular-nums; }
+
+/* 퀴즈 칸 배율·모양: 배율은 iframe 을 1/z 크기로 만들고 z 배 늘린다(안 내용이 통째로 커지고 작아짐) */
+.web > div .grow { flex: 1; }
+.wbox { min-height: 0; container-type: size; display: grid; place-items: center; overflow: hidden; background: #e8ecf0; }
+.wfit { position: relative; overflow: hidden; width: 100cqw; height: 100cqh; background: #fff; }
+.wfit.ratio { height: auto; width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); box-shadow: 0 0 0 1.5px var(--ink); }
+.web .wfit iframe { position: absolute; left: 0; top: 0; width: calc(100% / var(--z, 1)); height: calc(100% / var(--z, 1)); transform: scale(var(--z, 1)); transform-origin: 0 0; }

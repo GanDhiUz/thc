@@ -225,6 +225,16 @@ export function printHtml(html) {
 }
 
 // 젭퀴즈 등 바깥 사이트: 사이트 안 iframe(#webFrame)으로 열고, 안에서 막히면 쓰라고 "새 탭으로 열기"(#webOpen)를 둔다
+// 퀴즈 칸 조절 (체험용): 배율 －/＋ (#wzOut #wzNo #wzIn, 안 내용을 통째로 줄이고 키움), 칸 모양 (#wRatio: 꽉 채우기 / 16:9 / 4:3). 각자 화면에서만.
+export function wireWeb() {
+  const fit = $("#wfit");
+  let z = 1;
+  const zoom = (n) => { z = Math.min(3, Math.max(0.3, n)); fit.style.setProperty("--z", z); $("#wzNo").textContent = Math.round(z * 100) + "%"; };
+  $("#wzOut").onclick = () => zoom(z / 1.2);
+  $("#wzIn").onclick = () => zoom(z * 1.2);
+  $("#wzNo").onclick = () => zoom(1);
+  $("#wRatio").onchange = (e) => { fit.classList.toggle("ratio", !!e.target.value); fit.style.setProperty("--r", e.target.value); };
+}
 export const webUrl = (u) => (/^https?:\/\//.test(u ?? "") ? u : null);
 export function showWeb(url) {
   const f = $("#webFrame");
