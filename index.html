@@ -6,7 +6,7 @@
 <title>기술·가정 수업</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -39,7 +39,8 @@
     <button id="vPpt">PPT</button>
     <button id="vHtml">단원 자료</button>
     <button id="vBoard">화이트보드</button>
-    <span id="quiz"></span>
+    <button id="vQ1" hidden>도입 퀴즈</button>
+    <button id="vQ2" hidden>마무리 퀴즈</button>
     <span class="grow"></span>
     <span class="badge lock" id="lockBadge" hidden>선생님 화면 고정 중</span>
     <button id="logout">나가기</button>
@@ -57,10 +58,12 @@
         </span>
       </div>
       <iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" title="단원 자료" hidden></iframe>
+      <div class="web" id="web" hidden><div><span class="muted">안에서 참여가 안 되면</span><a class="btn" id="webOpen" target="_blank" rel="noopener">새 탭으로 열기</a></div><iframe id="webFrame" title="퀴즈" allow="fullscreen; clipboard-write; autoplay"></iframe></div>
       <div class="empty" id="empty" hidden>자료가 아직 없습니다.</div>
+      <div class="yt" id="yt" hidden><iframe id="ytFrame" title="선생님이 띄운 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
     </div>
     <aside>
-      <b>핵심 요약</b>
+      <b>핵심 요약<span class="tleft" id="tLeft" role="timer" hidden></span></b>
       <textarea id="summary" placeholder="교과서를 읽고 핵심 내용을 내 말로 정리해 보세요." maxlength="5000"></textarea>
       <button class="primary" id="submit">제출하기</button>
       <div class="muted" id="sumState"></div>
@@ -71,7 +74,7 @@
 <div class="toast" id="backMsg" role="status" hidden></div>
 
 <script type="module">
-import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD } from "./app.js?v=10";
+import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft } from "./app.js?v=11";
 
 const ink = new Ink($("#ink")); // 선생님 판서: 보기만
 const mark = new Ink($("#mark"), (s) => localStorage.setItem(markKey(), JSON.stringify(s))); // 내 밑줄: 이 노트북에만
@@ -119,6 +122,11 @@ async function enter() {
     (p) => { const r = p.new; if (r?.lesson_id === cur.lesson && r.doc === cur.view && r.page === cur.page) loadInk(); }).subscribe();
   follow();
   watchAway();
+  setInterval(() => { // 선생님 타이머 남은 시간 (고정과 상관없이 보인다)
+    const s = leftOf(room);
+    $("#tLeft").hidden = s == null;
+    if (s != null) $("#tLeft").textContent = "남은 시간 " + fmtLeft(s);
+  }, 500);
 }
 
 // 화면 이탈: 보는 중/벗어남만 실시간(Presence)으로 알린다. 데이터베이스에는 아무것도 남기지 않는다.
@@ -155,8 +163,9 @@ function watchAway() {
 function follow() {
   const locked = !!room?.locked;
   $("#lockBadge").hidden = !locked;
-  ["#lesson", "#vPdf", "#vPpt", "#vHtml", "#vBoard", "#prev", "#next"].forEach((s) => ($(s).disabled = locked));
+  ["#lesson", "#vPdf", "#vPpt", "#vHtml", "#vBoard", "#vQ1", "#vQ2", "#prev", "#next"].forEach((s) => ($(s).disabled = locked));
   if (locked && room.lesson_id) cur = { lesson: room.lesson_id, view: room.view, page: room.page };
+  showYt(locked ? room.yt : null); // "학생에게도 보이기" 영상은 고정 켜짐일 때만
   render();
 }
 
@@ -167,16 +176,18 @@ async function render() {
   $("#vPpt").classList.toggle("on", cur.view === "ppt");
   $("#vHtml").classList.toggle("on", cur.view === "html");
   $("#vBoard").classList.toggle("on", cur.view === "board");
-  const link = (u, t) => /^https?:\/\//.test(u ?? "") ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a> ` : "";
-  $("#quiz").innerHTML = l ? link(l.quiz_intro, "도입 퀴즈") + link(l.quiz_outro, "마무리 퀴즈") : "";
+  for (const [id, v] of [["#vQ1", "quiz_intro"], ["#vQ2", "quiz_outro"]]) { $(id).hidden = !webUrl(l?.[v]); $(id).classList.toggle("on", cur.view === v); }
   if (shownLesson !== cur.lesson) loadSummary();
 
-  const path = cur.view === BOARD ? l && BOARD : l?.[cur.view + "_path"]; // 화이트보드는 파일 없이 열린다
+  const quiz = cur.view.startsWith("quiz_");
+  const path = quiz ? webUrl(l?.[cur.view]) : cur.view === BOARD ? l && BOARD : l?.[cur.view + "_path"]; // 화이트보드는 파일 없이 열린다
   $("#empty").hidden = !!path;
-  $("#pdfbox").hidden = $("#pager").hidden = !path || cur.view === "html";
+  $("#pdfbox").hidden = $("#pager").hidden = !path || quiz || cur.view === "html";
   $("#frame").hidden = !path || cur.view !== "html";
+  $("#web").hidden = !path || !quiz;
   if (!path) return;
   try {
+    if (quiz) return showWeb(path);
     if (cur.view === "html") return await showHtml($("#frame"), path);
     await pdf.open(path);
     await pdf.show(cur.page);
@@ -193,6 +204,8 @@ $("#vPdf").onclick = () => setView("pdf");
 $("#vPpt").onclick = () => setView("ppt");
 $("#vHtml").onclick = () => setView("html");
 $("#vBoard").onclick = () => setView(BOARD);
+$("#vQ1").onclick = () => setView("quiz_intro");
+$("#vQ2").onclick = () => setView("quiz_outro");
 $("#prev").onclick = () => { cur.page--; render(); };
 $("#next").onclick = () => { cur.page++; render(); };
 let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => cur.view !== "html" && pdf.show(cur.page), 200); });

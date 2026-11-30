@@ -5,6 +5,8 @@ import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pd
 // ▼ Supabase 대시보드 > Project Settings > API 에서 복사해 넣는다 (publishable/anon 키만. secret·service_role 키는 절대 넣지 않는다)
 export const SUPABASE_URL = "https://phfpfzeyzwszeunkunjn.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_H2HjCXlkHi5dpinVZguX6g_SilOqI31";
+// ▼ 유튜브 검색 키 (선생님 화면 영상 탭). Google Cloud 에서 YouTube Data API v3 키를 만들고 반드시 HTTP 리퍼러(사이트 주소)로 제한해서 넣는다.
+export const YT_KEY = "AIzaSyDPLJ3VHx6c4bpwweaI7jYMT1mtpSI7ALA";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -221,5 +223,25 @@ export function printHtml(html) {
   w.document.close();
   setTimeout(() => w.print(), 300); // 글꼴이 그려질 틈을 준다
 }
+
+// 젭퀴즈 등 바깥 사이트: 사이트 안 iframe(#webFrame)으로 열고, 안에서 막히면 쓰라고 "새 탭으로 열기"(#webOpen)를 둔다
+export const webUrl = (u) => (/^https?:\/\//.test(u ?? "") ? u : null);
+export function showWeb(url) {
+  const f = $("#webFrame");
+  if (f.dataset.url !== url) { f.dataset.url = url; f.src = url; }
+  $("#webOpen").href = url;
+}
+
+// 유튜브 영상(#yt 안 #ytFrame): 자료 칸 위에 겹쳐 띄운다. id 가 없으면 닫는다(about:blank 로 재생도 멈춘다).
+export function showYt(id) {
+  const f = $("#ytFrame"), src = id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0` : "about:blank";
+  $("#yt").hidden = !id;
+  if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+}
+
+// 타이머 남은 초: room_state 의 timer_end(돌아가는 중) / timer_left(멈춤). 꺼져 있으면 null.
+// shortcut: 끝나는 시각을 각 노트북 시계로 잰다. 시계가 몇 초 어긋나면 그만큼 어긋난다 — 크게 틀리면 서버 시각 기준으로 바꾼다.
+export const leftOf = (r) => (r?.timer_end ? Math.max(0, Math.ceil((Date.parse(r.timer_end) - Date.now()) / 1000)) : r?.timer_left ?? null);
+export const fmtLeft = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export const fmtTime = (t) => new Date(t).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });

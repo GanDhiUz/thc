@@ -93,7 +93,7 @@ h1, h2, h3 { font-family: var(--title); font-weight: 400; letter-spacing: .01em;
 .pager > button { font-size: 1.15em; min-width: 64px; }
 #pageNo { font-family: var(--title); font-size: 1.25em; min-width: 4.5em; text-align: center; }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 12px; margin-left: 4px; border-left: 2px dashed var(--line); }
-.viewer iframe { width: 100%; height: 100%; border: 0; background: #fff; grid-row: 1 / 3; }
+.viewer > iframe { width: 100%; height: 100%; border: 0; background: #fff; grid-row: 1 / 3; }
 .empty { display: grid; place-items: center; grid-row: 1 / 3; color: var(--soft); font-family: var(--title); font-size: 1.4em; padding: 24px; text-align: center; }
 
 aside { background: #fff; border-left: 2px solid var(--ink); display: flex; flex-direction: column; min-height: 0; padding: 14px; gap: 10px; overflow: auto; }
@@ -151,3 +151,25 @@ th { background: #eef2ff; }
 .dot.on { background: #2e9d4b; border-color: #1f6e34; }
 .dot.away { background: var(--orange); border-color: #b87400; }
 .toast { position: fixed; top: 70px; left: 50%; translate: -50% 0; z-index: 20; background: var(--orange); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r); box-shadow: 4px 4px 0 var(--ink); padding: .6em 1.2em; font-weight: 700; }
+
+/* 젭퀴즈: 자료 칸 자리에 바깥 사이트, 위에 "새 탭으로 열기" */
+.web { grid-row: 1 / 3; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+.web > div { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 6px 10px; background: #fff; border-bottom: 1.5px solid var(--line); }
+.web iframe, .yt iframe { width: 100%; height: 100%; border: 0; display: block; }
+.web iframe { background: #fff; }
+/* 유튜브: 자료 칸 위에 겹친다 */
+.yt { position: absolute; inset: 0; z-index: 3; background: #000; }
+.yt .close { position: absolute; top: 10px; right: 10px; z-index: 1; }
+
+/* 선생님 영상 탭: 검색 결과 썸네일 */
+.ytlist { display: grid; gap: 8px; }
+.ytlist button { display: grid; grid-template-columns: 120px 1fr; gap: 10px; text-align: left; justify-content: stretch; align-items: start; padding: 6px; font-weight: 600; font-size: .9em; }
+.ytlist img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+
+/* 타이머: 선생님 막대(누르면 크게 ↔ 작게), 학생은 핵심 요약 옆 */
+.timer { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.timer input { width: 4.2em; }
+#tShow { font-family: var(--title); font-weight: 400; font-size: 1.25em; min-width: 4.2em; font-variant-numeric: tabular-nums; }
+#tShow.big { position: fixed; top: 84px; left: 50%; translate: -50% 0; z-index: 9; font-size: 8em; line-height: 1.1; padding: .05em .45em; box-shadow: 8px 8px 0 var(--ink); }
+#tShow.done { background: var(--orange); }
+.tleft { margin-left: 8px; padding: .1em .6em; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff7e6; font-variant-numeric: tabular-nums; }

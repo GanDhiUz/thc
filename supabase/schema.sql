@@ -43,16 +43,21 @@ create table if not exists public.summaries (
 create table if not exists public.room_state (
   class_no int primary key,
   lesson_id bigint references public.lessons on delete set null,
-  view text not null default 'pdf' check (view in ('pdf', 'html', 'ppt', 'board')),
+  view text not null default 'pdf' check (view in ('pdf', 'html', 'ppt', 'board', 'quiz_intro', 'quiz_outro')),
   page int not null default 1,
   locked boolean not null default false,
   updated_at timestamptz not null default now()
 );
 insert into public.room_state (class_no) values (1), (2), (3), (4), (5)
 on conflict do nothing;
--- 예전에 만든 표도 'ppt'·'board'(화이트보드) 를 받게 규칙을 바꾼다
+-- 예전에 만든 표도 'ppt'·'board'(화이트보드)·젭퀴즈(quiz_intro 도입, quiz_outro 마무리) 를 받게 규칙을 바꾼다
 alter table public.room_state drop constraint if exists room_state_view_check;
-alter table public.room_state add constraint room_state_view_check check (view in ('pdf', 'html', 'ppt', 'board'));
+alter table public.room_state add constraint room_state_view_check check (view in ('pdf', 'html', 'ppt', 'board', 'quiz_intro', 'quiz_outro'));
+-- 학생에게도 보이는 유튜브 영상 id (선생님만 보는 영상은 여기 넣지 않는다)
+alter table public.room_state add column if not exists yt text;
+-- 타이머: 돌아가는 중이면 timer_end(끝나는 시각), 멈췄으면 timer_left(남은 초). 둘 다 비면 꺼짐.
+alter table public.room_state add column if not exists timer_end timestamptz;
+alter table public.room_state add column if not exists timer_left int;
 
 -- 선생님 판서: 반·차시·자료(교과서/PPT/화이트보드)·쪽마다 한 줄. 좌표는 쪽 크기에 대한 비율.
 create table if not exists public.ink (

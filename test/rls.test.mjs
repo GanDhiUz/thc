@@ -87,6 +87,12 @@ assert.equal((await rows(B, false, "select * from ink where doc='board'")).lengt
 await fails(A, false, "insert into ink(class_no,lesson_id,doc,page) values (1,1,'board',1)");
 assert.equal((await rows(A, false, "update ink set strokes='[]' where doc='board' returning *")).length, 0, "학생은 화이트보드 판서 못 바꿈");
 assert.equal((await rows(A, false, "delete from ink where doc='board' returning *")).length, 0, "학생은 화이트보드 판서 못 지움");
+// 젭퀴즈·유튜브·타이머: 선생님만 바꾸고 같은 반 학생이 읽는다
+assert.ok(!(await as(T, true, "update room_state set view='quiz_intro', yt='dQw4w9WgXcQ', timer_end=now() + interval '3 minutes' where class_no=1")).error, "퀴즈·영상·타이머 저장");
+assert.ok(!(await as(T, true, "update room_state set view='quiz_outro', timer_end=null, timer_left=90 where class_no=1")).error);
+assert.deepEqual((await rows(A, false, "select view, yt, timer_left from room_state"))[0], { view: "quiz_outro", yt: "dQw4w9WgXcQ", timer_left: 90 }, "1반 학생이 읽음");
+assert.equal((await rows(B, false, "select * from room_state where class_no=1")).length, 0, "2반 학생은 1반 상태 못 봄");
+assert.equal((await rows(A, false, "update room_state set yt=null, timer_left=0 returning *")).length, 0, "학생은 영상·타이머 못 바꿈");
 await fails(T, true, "update room_state set view='xyz' where class_no=1");
 await fails(T, true, "insert into ink(class_no,lesson_id,doc,page) values (1,1,'html',1)");
 console.log("RLS 검사 모두 통과");

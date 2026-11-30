@@ -6,7 +6,7 @@
 <title>수업 진행 (선생님)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -23,6 +23,12 @@
     <select id="cls" aria-label="반"><option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option></select>
     <select id="lesson" aria-label="차시"></select>
     <span class="grow"></span>
+    <span class="timer">
+      <button id="tShow" title="누르면 크게 보기 ↔ 작게 보기">⏱</button>
+      <input id="tMin" type="number" min="1" max="120" placeholder="분" aria-label="타이머 분"><button id="tGo">시작</button>
+      <button id="t3">3분</button><button id="t5">5분</button>
+      <button id="tPause">멈춤</button><button id="tOff" aria-label="타이머 끄기">✕</button>
+    </span>
     <button id="lock">화면 고정 꺼짐</button>
     <button id="panel">패널</button>
   </div>
@@ -41,10 +47,12 @@
         </span>
       </div>
       <iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" title="단원 자료" hidden></iframe>
+      <div class="web" id="web" hidden><div><span class="muted">안에서 로그인·참여가 안 되면</span><a class="btn" id="webOpen" target="_blank" rel="noopener">새 탭으로 열기</a></div><iframe id="webFrame" title="퀴즈" allow="fullscreen; clipboard-write; autoplay"></iframe></div>
       <div class="empty" id="empty" hidden>자료가 없습니다. 관리 탭에서 올리세요.</div>
+      <div class="yt" id="yt" hidden><button class="close" id="ytClose">영상 닫기 ✕</button><iframe id="ytFrame" title="유튜브 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
     </div>
     <aside>
-      <div class="tabs"><button data-tab="tFlow" class="on">순서</button><button data-tab="tSum">핵심정리</button><button data-tab="tAdm">관리</button></div>
+      <div class="tabs"><button data-tab="tFlow" class="on">순서</button><button data-tab="tSum">핵심정리</button><button data-tab="tYt">영상</button><button data-tab="tAdm">관리</button></div>
 
       <!-- 수업 순서대로: 도입 퀴즈 → 교과서 → PPT → 단원 자료 → 화이트보드 → 마무리 퀴즈 -->
       <section id="tFlow">
@@ -66,6 +74,13 @@
         <select id="stu" aria-label="학생" style="width:100%"></select>
         <div style="display:flex;gap:6px;margin:8px 0"><button id="stuSave">파일로 내려받기</button><button id="stuPrint">인쇄 / PDF 저장</button></div>
         <div id="stuList" style="display:grid;gap:6px"></div>
+      </section>
+
+      <section id="tYt" hidden>
+        <div class="tabs"><button id="ytMine" class="on">선생님만 보기</button><button id="ytAll">학생에게도 보이기</button></div>
+        <p class="muted" id="ytHint" style="margin:0"></p>
+        <form id="ytForm" style="display:flex;gap:6px"><input id="ytQ" type="search" required placeholder="유튜브 검색" aria-label="유튜브 검색어" style="flex:1;min-width:0"><button class="primary">검색</button></form>
+        <div class="ytlist" id="ytList"></div>
       </section>
 
       <section id="tAdm" hidden>
@@ -104,7 +119,7 @@
 <div class="board" id="board" hidden><button class="close" id="boardClose">닫기 ✕</button><div class="grid" id="boardGrid"></div></div>
 
 <script type="module">
-import { sb, $, esc, configured, loadLessons, PdfView, Ink, wireTools, showHtml, saveHtml, printHtml, fmtTime, BOARD } from "./app.js?v=10";
+import { sb, $, esc, configured, loadLessons, PdfView, Ink, wireTools, showHtml, saveHtml, printHtml, fmtTime, BOARD, YT_KEY, webUrl, showWeb, showYt, leftOf, fmtLeft } from "./app.js?v=11";
 
 const ink = new Ink($("#ink"), saveInk);
 const pdf = new PdfView($("#canvas"), [ink]);
@@ -112,10 +127,11 @@ wireTools(ink);
 const lastPage = {}; // 자료를 오가도 각 자료의 쪽을 기억한다
 const ICON_Q1 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2"/><path d="M12 14h.01"/></svg>';
 const ICON_Q2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>';
-const quizTile = (u, t, icon) => /^https?:\/\//.test(u ?? "")
-  ? `<a class="tile" href="${esc(u)}" target="_blank" rel="noopener">${icon}<span>${t}</span></a>`
+const quizTile = (u, v, t, icon) => webUrl(u)
+  ? `<button class="tile${cur.view === v ? " on" : ""}" data-v="${v}">${icon}<span>${t}</span></button>`
   : `<span class="tile off">${icon}<span>${t}<small>링크 없음 · 관리 탭에서 넣기</small></span></span>`;
 let lessons = [], students = [], cls = 1, cur = { lesson: null, view: "pdf", page: 1 }, locked = false, sums = [], editing = null;
+let video = null, ytShare = false, timer = { timer_end: null, timer_left: null }, beeped = false; // video = { id, share }
 const picked = new Set();
 
 async function start() {
@@ -155,6 +171,11 @@ async function openClass(c) {
   const { data: room } = await sb.from("room_state").select("*").eq("class_no", c).single();
   locked = !!room?.locked;
   cur = { lesson: room?.lesson_id ?? lessons[0]?.id ?? null, view: room?.view ?? "pdf", page: room?.page ?? 1 };
+  timer = { timer_end: room?.timer_end ?? null, timer_left: room?.timer_left ?? null };
+  beeped = leftOf(timer) === 0; // 이미 끝난 타이머는 다시 울리지 않는다
+  video = room?.yt ? { id: room.yt, share: true } : null; // 그 반 학생에게 띄워 둔 영상을 이어서 보여 준다
+  if (video) setShare(true);
+  showYt(video?.id);
   ({ data: students } = await sb.from("students").select("id, number, name").eq("class_no", c).order("number"));
   $("#stu").innerHTML = `<option value="">학생 고르기</option>` + students.map((s) => `<option value="${s.id}">${s.number}번 ${esc(s.name)}</option>`).join("");
   $("#stuList").innerHTML = "";
@@ -163,8 +184,15 @@ async function openClass(c) {
   await render(false);
 }
 
+// 반 상태를 학생들에게 알린다 (자료·쪽은 고정 켜짐일 때만, 영상은 고정 켜짐 + 학생에게도 보이기일 때만 따라오고, 타이머는 늘 보인다)
+async function push() {
+  const { error } = await sb.from("room_state").upsert({ class_no: cls, lesson_id: cur.lesson, view: cur.view, page: cur.page, locked,
+    yt: video?.share ? video.id : null, ...timer, updated_at: new Date().toISOString() });
+  if (error) alert("학생 화면에 알리지 못했습니다: " + error.message);
+}
+
 // 선생님 화면을 그리고, 그 상태를 반 학생들에게 알린다 (고정 켜짐일 때만 학생이 따라온다)
-async function render(push = true) {
+async function render(send = true) {
   const l = lessons.find((x) => x.id === cur.lesson);
   $("#lesson").value = cur.lesson ?? "";
   $("#vPdf").classList.toggle("on", cur.view === "pdf");
@@ -173,20 +201,20 @@ async function render(push = true) {
   $("#vBoard").classList.toggle("on", cur.view === "board");
   $("#lock").classList.toggle("on", locked);
   $("#lock").textContent = locked ? "화면 고정 켜짐" : "화면 고정 꺼짐";
-  $("#q1").innerHTML = quizTile(l?.quiz_intro, "도입 퀴즈", ICON_Q1);
-  $("#q2").innerHTML = quizTile(l?.quiz_outro, "마무리 퀴즈", ICON_Q2);
+  $("#q1").innerHTML = quizTile(l?.quiz_intro, "quiz_intro", "도입 퀴즈", ICON_Q1);
+  $("#q2").innerHTML = quizTile(l?.quiz_outro, "quiz_outro", "마무리 퀴즈", ICON_Q2);
 
-  if (push) { // 그리기 전에 먼저 알려서 학생 화면이 늦지 않게
-    const { error } = await sb.from("room_state").upsert({ class_no: cls, lesson_id: cur.lesson, view: cur.view, page: cur.page, locked, updated_at: new Date().toISOString() });
-    if (error) alert("학생 화면에 알리지 못했습니다: " + error.message);
-  }
-  const path = cur.view === BOARD ? l && BOARD : l?.[cur.view + "_path"]; // 화이트보드는 파일 없이 차시만 있으면 열린다
+  if (send) await push(); // 그리기 전에 먼저 알려서 학생 화면이 늦지 않게
+  const quiz = cur.view.startsWith("quiz_");
+  const path = quiz ? webUrl(l?.[cur.view]) : cur.view === BOARD ? l && BOARD : l?.[cur.view + "_path"]; // 화이트보드는 파일 없이 차시만 있으면 열린다
   $("#empty").hidden = !!path;
-  $("#pdfbox").hidden = $("#pager").hidden = !path || cur.view === "html";
+  $("#pdfbox").hidden = $("#pager").hidden = !path || quiz || cur.view === "html";
   $("#frame").hidden = !path || cur.view !== "html";
+  $("#web").hidden = !path || !quiz;
   try {
+    if (path && quiz) showWeb(path);
     if (path && cur.view === "html") await showHtml($("#frame"), path);
-    if (path && cur.view !== "html") {
+    if (path && !quiz && cur.view !== "html") {
       await pdf.open(path);
       await pdf.show(cur.page);
       cur.page = pdf.page;
@@ -203,11 +231,76 @@ $("#vPdf").onclick = () => setView("pdf");
 $("#vPpt").onclick = () => setView("ppt");
 $("#vHtml").onclick = () => setView("html");
 $("#vBoard").onclick = () => setView(BOARD);
+$("#tFlow").onclick = (e) => { const v = e.target.closest("[data-v]")?.dataset.v; if (v) setView(v); }; // 젭퀴즈 칸
 $("#prev").onclick = () => { if (cur.page > 1) { cur.page--; render(); } };
 $("#next").onclick = () => { if (cur.page < pdf.pages) { cur.page++; render(); } };
 $("#lock").onclick = () => { locked = !locked; render(); };
 $("#panel").onclick = () => { $("#body").classList.toggle("wide"); setTimeout(() => cur.view !== "html" && pdf.show(cur.page), 50); };
 let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => cur.view !== "html" && pdf.show(cur.page), 200); });
+
+// 타이머: 시작·멈춤·다시 시작·끄기. 끝나면 이 화면에서만 짧게 울린다.
+function setTimer(sec) { timer = { timer_end: new Date(Date.now() + sec * 1000).toISOString(), timer_left: null }; beeped = false; push(); }
+$("#t3").onclick = () => setTimer(180);
+$("#t5").onclick = () => setTimer(300);
+$("#tGo").onclick = () => { const m = Number($("#tMin").value); m > 0 ? setTimer(Math.round(m * 60)) : $("#tMin").focus(); };
+$("#tPause").onclick = () => {
+  if (timer.timer_end) { timer = { timer_end: null, timer_left: leftOf(timer) }; push(); }
+  else if (timer.timer_left) setTimer(timer.timer_left);
+};
+$("#tOff").onclick = () => { timer = { timer_end: null, timer_left: null }; push(); };
+$("#tShow").onclick = () => $("#tShow").classList.toggle("big");
+let ac;
+function beep() { // 띠-띠-띠 (교실에서 들릴 만큼만)
+  ac ??= new AudioContext();
+  const t = ac.currentTime;
+  for (let i = 0; i < 3; i++) {
+    const o = ac.createOscillator(), g = ac.createGain(), s = t + i * 0.35;
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.3, s); g.gain.exponentialRampToValueAtTime(0.001, s + 0.25);
+    o.connect(g).connect(ac.destination); o.start(s); o.stop(s + 0.3);
+  }
+}
+setInterval(() => {
+  const s = leftOf(timer);
+  $("#tShow").textContent = s == null ? "⏱" : fmtLeft(s);
+  $("#tShow").classList.toggle("done", s === 0);
+  $("#tPause").textContent = timer.timer_left != null ? "다시 시작" : "멈춤";
+  $("#tPause").disabled = !s;
+  $("#tOff").disabled = s == null;
+  if (s === 0 && !beeped) { beeped = true; beep(); }
+}, 250);
+
+// 영상: 사이트 안에서 유튜브 검색 → 자료 칸 위에서 재생. "학생에게도 보이기"면 고정 켜짐일 때 학생 화면에도 같은 영상.
+function setShare(on) {
+  ytShare = on;
+  $("#ytMine").classList.toggle("on", !on); $("#ytAll").classList.toggle("on", on);
+  $("#ytHint").textContent = on ? "화면 고정이 켜져 있으면 학생 화면에도 같은 영상이 뜹니다." : "이 화면에서만 봅니다. 학생 화면에는 안 나옵니다.";
+}
+setShare(false);
+const flipShare = (on) => { setShare(on); if (video && video.share !== on) { video.share = on; push(); } };
+$("#ytMine").onclick = () => flipShare(false);
+$("#ytAll").onclick = () => flipShare(true);
+$("#ytClose").onclick = () => { const was = video?.share; video = null; showYt(null); if (was) push(); };
+const unesc = (s) => new DOMParser().parseFromString(s, "text/html").body.textContent; // API 제목은 &#39; 처럼 이스케이프되어 온다
+$("#ytForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const out = $("#ytList");
+  if (!YT_KEY) return (out.textContent = "app.js 의 YT_KEY 에 유튜브 검색 키를 먼저 넣어야 합니다 (README 참고).");
+  out.textContent = "찾는 중…";
+  const u = new URL("https://www.googleapis.com/youtube/v3/search");
+  u.search = new URLSearchParams({ part: "snippet", type: "video", videoEmbeddable: "true", safeSearch: "strict", maxResults: 12, q: $("#ytQ").value, key: YT_KEY });
+  const r = await fetch(u).then((x) => x.json()).catch((err) => ({ error: { message: err.message } }));
+  if (r.error) return (out.textContent = "검색 실패: " + r.error.message + (r.error.code === 403 ? " (오늘 검색 한도를 다 썼거나 키 제한을 확인하세요)" : ""));
+  out.innerHTML = (r.items ?? []).map((it) => `<button data-yt="${esc(it.id.videoId)}"><img src="${esc(it.snippet.thumbnails?.medium?.url ?? "")}" alt=""><span>${esc(unesc(it.snippet.title))}<small class="muted" style="display:block">${esc(unesc(it.snippet.channelTitle))}</small></span></button>`).join("") || "찾은 영상이 없습니다.";
+};
+$("#ytList").onclick = (e) => {
+  const id = e.target.closest("[data-yt]")?.dataset.yt;
+  if (!id) return;
+  const was = video?.share;
+  video = { id, share: ytShare };
+  showYt(id);
+  if (was || ytShare) push();
+};
 
 // 판서: 반·차시·자료·쪽마다 따로 저장한다. 같은 반 학생 화면에는 실시간으로 나타난다.
 const inkKey = () => ({ class_no: cls, lesson_id: cur.lesson, doc: cur.view, page: cur.page });
