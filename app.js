@@ -33,6 +33,19 @@ async function download(path) {
   return fileCache.get(path);
 }
 
+// PDF 는 파일을 통째로 받지 않고 서명 주소로 열어 필요한 부분만 받는다(첫 쪽이 먼저 뜬다). 연 문서는 기억해 두고 다시 쓴다.
+// shortcut: 서명 주소는 하루 뒤 끝난다, 창을 하루 넘게 켜 두면 새로고침해야 안 받은 쪽이 열린다.
+const docs = new Map();
+function openPdf(path) {
+  if (!docs.has(path)) {
+    docs.set(path, sb.storage.from("materials").createSignedUrl(path, 86400).then(({ data, error }) => {
+      if (error) throw error;
+      return pdfjs.getDocument({ url: data.signedUrl, disableAutoFetch: true }).promise;
+    }).catch((e) => { docs.delete(path); throw e; }));
+  }
+  return docs.get(path);
+}
+
 // PDF 보기: 한 쪽씩 canvas 에 그린다. 쪽수를 알고 맞추기 위해 pdf.js 를 쓴다.
 // 확대: ＋/－ 버튼(#zoomIn #zoomOut, #zoomNo 누르면 100%), 두 손가락 핀치, PDF 칸 위 Ctrl+휠. 확대 뒤엔 휠·끌기로 움직인다.
 // 두 손가락·Ctrl+휠은 펜이 켜져 있어도 확대가 먼저고, 한 손가락은 그대로 판서다.
@@ -92,8 +105,7 @@ export class PdfView {
     if (path === this.path) return;
     this.path = path; this.doc = null;
     if (path === BOARD) return void (this.doc = BLANK);
-    const blob = await download(path);
-    const doc = await pdfjs.getDocument({ data: await blob.arrayBuffer() }).promise;
+    const doc = await openPdf(path);
     if (this.path === path) this.doc = doc;
   }
   async show(page) {

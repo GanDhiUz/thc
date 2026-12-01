@@ -6,7 +6,7 @@
 <title>기술·가정 수업</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -74,7 +74,7 @@
 <div class="toast" id="backMsg" role="status" hidden></div>
 
 <script type="module">
-import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=13";
+import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=14";
 wireWeb();
 
 const ink = new Ink($("#ink")); // 선생님 판서: 보기만
@@ -113,10 +113,11 @@ $("#no").onclick = $("#logout").onclick = async () => { sessionStorage.clear(); 
 async function enter() {
   show("#main");
   $("#who").textContent = `${me.class_no}반 ${me.number}번 ${me.name}`;
-  lessons = await loadLessons();
+  let res; // 차시 목록과 화면 고정 상태를 한꺼번에 받는다
+  [lessons, res] = await Promise.all([loadLessons(), sb.from("room_state").select("*").eq("class_no", me.class_no).single()]);
+  room = res.data;
   $("#lesson").innerHTML = lessons.map((l) => `<option value="${l.id}">${esc(l.title)}</option>`).join("");
   cur.lesson = lessons[0]?.id ?? null;
-  ({ data: room } = await sb.from("room_state").select("*").eq("class_no", me.class_no).single());
   sb.channel("room").on("postgres_changes", { event: "*", schema: "public", table: "room_state", filter: `class_no=eq.${me.class_no}` },
     (p) => { room = p.new; follow(); }).subscribe();
   sb.channel("ink").on("postgres_changes", { event: "*", schema: "public", table: "ink", filter: `class_no=eq.${me.class_no}` },
