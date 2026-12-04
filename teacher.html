@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>수업 진행 (선생님)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://phfpfzeyzwszeunkunjn.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -29,7 +32,7 @@
       <button id="t3">3분</button><button id="t5">5분</button>
       <button id="tPause">멈춤</button><button id="tOff" aria-label="타이머 끄기">✕</button>
     </span>
-    <button id="lock">화면 고정 꺼짐</button>
+    <button id="lock" aria-pressed="false">화면 고정 꺼짐</button>
     <button id="panel">패널</button>
   </div>
   <div class="body" id="body">
@@ -38,12 +41,12 @@
       <div class="pager" id="pager"><button id="prev" aria-label="이전 쪽">◀</button><span id="pageNo"></span><button id="next" aria-label="다음 쪽">▶</button>
         <button id="zoomOut" aria-label="축소">－</button><button id="zoomNo" title="원래 크기로">100%</button><button id="zoomIn" aria-label="확대">＋</button>
         <span class="tools">
-          <button id="pen">✏ 판서</button>
+          <button id="pen" aria-pressed="false">✏ 판서</button>
           <select id="color" aria-label="펜 색"><option value="#d32f2f">빨강</option><option value="#1d2433">검정</option><option value="#1565c0">파랑</option><option value="#2e7d32">초록</option><option value="#ffd60066">형광 노랑</option></select>
           <select id="size" aria-label="굵기"><option value="0.002">가늘게</option><option value="0.004" selected>보통</option><option value="0.008">굵게</option></select>
-          <button id="eraser">지우개</button>
+          <button id="eraser" aria-pressed="false">지우개</button>
           <button id="inkClear">판서 지우기</button>
-          <span class="muted" id="inkMsg"></span>
+          <span class="muted" id="inkMsg" aria-live="polite"></span>
         </span>
       </div>
       <iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" title="단원 자료" hidden></iframe>
@@ -52,16 +55,16 @@
       <div class="yt" id="yt" hidden><button class="close" id="ytClose">영상 닫기 ✕</button><iframe id="ytFrame" title="유튜브 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
     </div>
     <aside>
-      <div class="tabs"><button data-tab="tFlow" class="on">순서</button><button data-tab="tSum">핵심정리</button><button data-tab="tYt">영상</button><button data-tab="tAdm">관리</button></div>
+      <div class="tabs"><button data-tab="tFlow" class="on" aria-pressed="true">순서</button><button data-tab="tSum" aria-pressed="false">핵심정리</button><button data-tab="tYt" aria-pressed="false">영상</button><button data-tab="tAdm" aria-pressed="false">관리</button></div>
 
       <!-- 수업 순서대로: 도입 퀴즈 → 교과서 → PPT → 단원 자료 → 화이트보드 → 마무리 퀴즈 -->
       <section id="tFlow">
         <ol class="flow">
           <li id="q1"></li>
-          <li><button id="vPdf" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>교과서</span></button></li>
-          <li><button id="vPpt" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 21l4-1 4 1M7 12l3-3 2 2 4-4"/></svg><span>PPT</span></button></li>
-          <li><button id="vHtml" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/><path d="M10 11l6 2.5-2.6.9-.9 2.6z"/></svg><span>단원 자료</span></button></li>
-          <li><button id="vBoard" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21l4-4 4 4M7 13c2-3 3 1 5-2s3 0 5-2"/></svg><span>화이트보드</span></button></li>
+          <li><button id="vPdf" aria-pressed="false" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>교과서</span></button></li>
+          <li><button id="vPpt" aria-pressed="false" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 21l4-1 4 1M7 12l3-3 2 2 4-4"/></svg><span>PPT</span></button></li>
+          <li><button id="vHtml" aria-pressed="false" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/><path d="M10 11l6 2.5-2.6.9-.9 2.6z"/></svg><span>단원 자료</span></button></li>
+          <li><button id="vBoard" aria-pressed="false" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21l4-4 4 4M7 13c2-3 3 1 5-2s3 0 5-2"/></svg><span>화이트보드</span></button></li>
           <li id="q2"></li>
         </ol>
       </section>
@@ -77,9 +80,9 @@
       </section>
 
       <section id="tYt" hidden>
-        <div class="tabs"><button id="ytMine" class="on">선생님만 보기</button><button id="ytAll">학생에게도 보이기</button></div>
+        <div class="tabs"><button id="ytMine" class="on" aria-pressed="true">선생님만 보기</button><button id="ytAll" aria-pressed="false">학생에게도 보이기</button></div>
         <p class="muted" id="ytHint" style="margin:0"></p>
-        <form id="ytForm" style="display:flex;gap:6px"><input id="ytQ" type="search" required placeholder="유튜브 검색" aria-label="유튜브 검색어" style="flex:1;min-width:0"><button class="primary">검색</button></form>
+        <form id="ytForm" style="display:flex;gap:6px"><input id="ytQ" type="search" required placeholder="유튜브 검색…" aria-label="유튜브 검색어" style="flex:1;min-width:0"><button class="primary">검색</button></form>
         <div class="ytlist" id="ytList"></div>
       </section>
 
@@ -99,7 +102,7 @@
           <label>도입 퀴즈 링크 (젭퀴즈) <input id="lfQ1" type="url" placeholder="https://"></label>
           <label>마무리 퀴즈 링크 <input id="lfQ2" type="url" placeholder="https://"></label>
           <div style="display:flex;gap:6px"><button class="primary">저장</button><button type="button" id="lfReset">새로 쓰기</button></div>
-          <div class="muted" id="lfMsg"></div>
+          <div class="muted" id="lfMsg" aria-live="polite"></div>
         </form>
 
         <h3>학생 명단 올리기</h3>
@@ -107,7 +110,7 @@
         <textarea id="roster" rows="6" style="width:100%" placeholder="1	1	가짜학생&#10;1	2	테스트학생"></textarea>
         <label class="muted"><input type="checkbox" id="reset"> 이미 있는 학생도 코드를 새로 발급 (코드를 잃어버렸을 때)</label>
         <button class="primary" id="rosterGo">계정 만들기</button>
-        <div id="rosterOut"></div>
+        <div id="rosterOut" aria-live="polite"></div>
 
         <hr class="cut">
         <button id="logout">로그아웃</button>
@@ -119,7 +122,7 @@
 <div class="board" id="board" hidden><button class="close" id="boardClose">닫기 ✕</button><div class="grid" id="boardGrid"></div></div>
 
 <script type="module">
-import { sb, $, esc, configured, loadLessons, PdfView, Ink, wireTools, showHtml, saveHtml, printHtml, fmtTime, BOARD, YT_KEY, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=14";
+import { sb, $, esc, configured, loadLessons, PdfView, Ink, wireTools, showHtml, saveHtml, printHtml, fmtTime, BOARD, YT_KEY, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=15";
 wireWeb();
 
 const ink = new Ink($("#ink"), saveInk);
@@ -294,7 +297,7 @@ $("#ytForm").onsubmit = async (e) => {
   u.search = new URLSearchParams({ part: "snippet", type: "video", videoEmbeddable: "true", safeSearch: "strict", maxResults: 12, q: $("#ytQ").value, key: YT_KEY });
   const r = await fetch(u).then((x) => x.json()).catch((err) => ({ error: { message: err.message } }));
   if (r.error) return (out.textContent = "검색 실패: " + r.error.message + (r.error.code === 403 ? " (오늘 검색 한도를 다 썼거나 키 제한을 확인하세요)" : ""));
-  out.innerHTML = (r.items ?? []).map((it) => `<button data-yt="${esc(it.id.videoId)}"><img src="${esc(it.snippet.thumbnails?.medium?.url ?? "")}" alt=""><span>${esc(unesc(it.snippet.title))}<small class="muted" style="display:block">${esc(unesc(it.snippet.channelTitle))}</small></span></button>`).join("") || "찾은 영상이 없습니다.";
+  out.innerHTML = (r.items ?? []).map((it) => `<button data-yt="${esc(it.id.videoId)}"><img src="${esc(it.snippet.thumbnails?.medium?.url ?? "")}" alt="" width="320" height="180" loading="lazy"><span>${esc(unesc(it.snippet.title))}<small class="muted" style="display:block">${esc(unesc(it.snippet.channelTitle))}</small></span></button>`).join("") || "찾은 영상이 없습니다.";
 };
 $("#ytList").onclick = (e) => {
   const id = e.target.closest("[data-yt]")?.dataset.yt;

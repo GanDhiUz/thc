@@ -12,6 +12,7 @@
   --title: "Do Hyeon", "Pretendard", "Malgun Gothic", sans-serif;
 }
 * { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
 body {
   font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", system-ui, sans-serif; font-size: 16px; color: var(--ink); line-height: 1.5;
@@ -26,7 +27,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 /* 버튼: 눌리는 키캡처럼 아래 두께가 있다 */
 button, a.btn, a.tile {
   display: inline-flex; align-items: center; justify-content: center; gap: .3em; min-height: 40px;
-  cursor: pointer; text-decoration: none; font-weight: 600;
+  cursor: pointer; text-decoration: none; font-weight: 600; touch-action: manipulation; /* 전자칠판 두 번 누르기 확대 막기 */
   background: #fff; border: 1.5px solid var(--ink); border-bottom-width: 3.5px; border-radius: var(--r); padding: .35em .95em;
   transition: transform .06s, border-bottom-width .06s;
 }
@@ -114,7 +115,7 @@ hr.cut { width: 100%; border: 0; border-top: 2px dashed var(--line); margin: 14p
 .flow li::before { content: counter(step); font-family: var(--title); font-size: 1.3em; color: var(--soft); text-align: center; }
 .flow .tile { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 68px; padding: 8px 16px; font-size: 1.15em; text-align: left; width: 100%; }
 .tile svg { width: 34px; height: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.tile span { display: grid; }
+.tile span, .ytlist span { display: grid; overflow-wrap: anywhere; } /* 띄어쓰기 없는 긴 제목도 칸 안에서 줄바꿈 */
 .tile small { font-size: .7em; font-weight: 400; }
 .tile.off { border: 1.5px dashed var(--line); border-radius: var(--r); color: var(--soft); cursor: default; }
 
@@ -123,7 +124,7 @@ hr.cut { width: 100%; border: 0; border-top: 2px dashed var(--line); margin: 14p
 .sum label { display: flex; gap: 6px; align-items: center; font-weight: 700; }
 .sum p { margin: 0; white-space: pre-wrap; font-size: .92em; }
 .sum.none { color: var(--soft); border-left-color: var(--line); } /* 흐리게 하면 이탈 동그라미도 흐려져서 글자색만 */
-.board { position: fixed; inset: 0; z-index: 10; padding: 28px; overflow: auto; color: #fff; background: var(--board); border: 14px solid #8a6a45; } /* 나무 테 칠판 */
+.board { position: fixed; inset: 0; z-index: 10; padding: 28px; overflow: auto; overscroll-behavior: contain; color: #fff; background: var(--board); border: 14px solid #8a6a45; } /* 나무 테 칠판 */
 .board .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; }
 .board .item { background: #fffdf5; color: var(--ink); border-radius: 6px; padding: 20px 24px; box-shadow: 4px 4px 0 #0003; }
 .board .item:nth-child(odd) { rotate: -.6deg; }

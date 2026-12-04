@@ -13,6 +13,9 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 export const configured = !SUPABASE_URL.includes("YOUR-PROJECT");
 
 export const $ = (s) => document.querySelector(s);
+// 켜고 끄는 버튼(aria-pressed 가 붙은 것)은 .on 이 바뀔 때 화면 읽기 프로그램에도 켜짐/꺼짐을 알린다
+new MutationObserver((ms) => ms.forEach(({ target: b }) => b.hasAttribute?.("aria-pressed") && b.setAttribute("aria-pressed", b.classList.contains("on"))))
+  .observe(document.documentElement, { subtree: true, attributeFilter: ["class"] });
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const studentEmail = (c, n) => `1-${c}-${String(n).padStart(2, "0")}@student.local`;
 

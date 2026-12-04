@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>기술·가정 수업</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://phfpfzeyzwszeunkunjn.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -19,8 +22,8 @@
       <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
     </select>
   </label>
-  <label>번호 <input id="num" type="number" min="1" max="99" required></label>
-  <label>개인 코드 (6자리) <input id="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="off" required></label>
+  <label>번호 <input id="num" name="number" type="number" min="1" max="99" required></label>
+  <label>개인 코드 (6자리) <input id="code" name="code" spellcheck="false" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="off" required></label>
   <button class="primary">입장</button>
   <div class="err" id="loginErr" role="alert"></div>
 </form>
@@ -35,12 +38,12 @@
   <div class="bar">
     <b id="who"></b>
     <select id="lesson" aria-label="차시"></select>
-    <button id="vPdf">교과서</button>
-    <button id="vPpt">PPT</button>
-    <button id="vHtml">단원 자료</button>
-    <button id="vBoard">화이트보드</button>
-    <button id="vQ1" hidden>도입 퀴즈</button>
-    <button id="vQ2" hidden>마무리 퀴즈</button>
+    <button id="vPdf" aria-pressed="false">교과서</button>
+    <button id="vPpt" aria-pressed="false">PPT</button>
+    <button id="vHtml" aria-pressed="false">단원 자료</button>
+    <button id="vBoard" aria-pressed="false">화이트보드</button>
+    <button id="vQ1" aria-pressed="false" hidden>도입 퀴즈</button>
+    <button id="vQ2" aria-pressed="false" hidden>마무리 퀴즈</button>
     <span class="grow"></span>
     <span class="badge lock" id="lockBadge" hidden>선생님 화면 고정 중</span>
     <button id="logout">나가기</button>
@@ -51,10 +54,10 @@
       <div class="pager" id="pager"><button id="prev" aria-label="이전 쪽">◀</button><span id="pageNo"></span><button id="next" aria-label="다음 쪽">▶</button>
         <button id="zoomOut" aria-label="축소">－</button><button id="zoomNo" title="원래 크기로">100%</button><button id="zoomIn" aria-label="확대">＋</button>
         <span class="tools">
-          <button id="pen">✏ 밑줄</button>
+          <button id="pen" aria-pressed="false">✏ 밑줄</button>
           <select id="color" aria-label="펜 색"><option value="#ffd60066">형광 노랑</option><option value="#66bb6a66">형광 초록</option><option value="#d32f2f">빨강 펜</option><option value="#1d2433">검정 펜</option><option value="#1565c0">파랑 펜</option></select>
           <select id="size" aria-label="굵기"><option value="0.002">가늘게</option><option value="0.004" selected>보통</option></select>
-          <button id="eraser">지우개</button>
+          <button id="eraser" aria-pressed="false">지우개</button>
         </span>
       </div>
       <iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" title="단원 자료" hidden></iframe>
@@ -64,9 +67,9 @@
     </div>
     <aside>
       <b>핵심 요약<span class="tleft" id="tLeft" role="timer" hidden></span></b>
-      <textarea id="summary" placeholder="교과서를 읽고 핵심 내용을 내 말로 정리해 보세요." maxlength="5000"></textarea>
+      <textarea id="summary" placeholder="교과서를 읽고 핵심 내용을 내 말로 정리해 보세요…" maxlength="5000"></textarea>
       <button class="primary" id="submit">제출하기</button>
-      <div class="muted" id="sumState"></div>
+      <div class="muted" id="sumState" aria-live="polite"></div>
       <small class="muted">수업 중에는 선생님이 화면을 벗어났는지 볼 수 있어요</small>
     </aside>
   </div>
@@ -74,7 +77,7 @@
 <div class="toast" id="backMsg" role="status" hidden></div>
 
 <script type="module">
-import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=14";
+import { sb, $, esc, configured, studentEmail, loadLessons, PdfView, Ink, wireTools, showHtml, fmtTime, BOARD, webUrl, showWeb, showYt, leftOf, fmtLeft, wireWeb } from "./app.js?v=15";
 wireWeb();
 
 const ink = new Ink($("#ink")); // 선생님 판서: 보기만
